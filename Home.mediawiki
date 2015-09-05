@@ -7,7 +7,7 @@ of examples, please see the tutorial the the docs directory of the download.
 == A Simple Example ==
 
 Suppose we want to test the following class:
-```
+```java
 1: public class MyList extends ArrayList {
 2:   public boolean putIfAbsent(Object o) {
 3:     boolean absent = !super.contains(o);
@@ -39,7 +39,7 @@ a unit test that will demonstrate this behaviour.
 == A Simple Thread Weaver Test ==
 
 Thread Weaver allows us to interleave the execution of two separate threads. A simple example would be:
-```
+```java
   public class MyListTest {
     MyList list;
 
@@ -82,7 +82,7 @@ putIfAbsent, and so forth.
 In order to invoke Thread Weaver, you must add a special invocation to your test
 class. Using JUnit 4 syntax, this would be:
 
-```
+```java
   public class MyListTest {
     // This method is invoked by the regular JUnit test runner.
     @Test
@@ -111,7 +111,7 @@ failure. Note that the various annotated methods invoked by the runner may be
 declared to throw checked exceptions.
 
 
-```
+```java
   @ThreadedMain
   public void openFile() throws IOException {
      ...
@@ -147,7 +147,7 @@ after the call to super.contains() in putIfAbsent(). The approach is analagous
 to creating an [http://www.easymock.org/Documentation.html](EasyMock)
 object and using the expect() syntax.
 
-```
+```java
   MyList list = new MyList();
   MethodRecorder<MyList> recorder = new MethodRecorder<MyList>(list);
   MyList control = recorder.getControl();
@@ -159,7 +159,7 @@ Let's break this down line by line.
 
 Create a new MyList instance, and then create a MethodRecorder to record the methods that we invoke.
 
-```
+```java
   MyList list = new MyList();
   MethodRecorder<MyList> recorder = new MethodRecorder<MyList>(list);
 ```
@@ -168,28 +168,28 @@ Ask the MethodRecorder to create a new control object. This is a dummy instance
 of MyList. We can record the methods that we invoke upon it, in order to
 specify code positions.
 
-```
+```java
   MyList control = recorder.getControl();
 ```
 
 Ask the MethodRecorder to create a new target object. This is a dummy instance
 of Collection that we use to record method calls.
 
-```
+```java
   Collection target = recorder.createTarget(Collection.class);
 ```
 
 Finally, create a CodePosition that represents the the point just after calling
 super.contains() in putIfAbsent().
 
-```
+```java
   CodePosition position = recorder.inMethod(control.putIfAbsent(null))
     .afterCalling(target.contains(null))
 ```
 
 As well as using the MethodRecorder, you can also specify CodePositions explicitly using Method objects or strings.
 
-```
+```java
   MyList list = new MyList();
   ClassInstrumentation clss = Instrumentation.getClassInstrumentation(MyList.class);
   // Create a CodePosition that represents a call to
@@ -199,7 +199,7 @@ As well as using the MethodRecorder, you can also specify CodePositions explicit
   CodePosition position = clss.afterCall(putMethod, containsMethod);
 ```
 or
-```
+```java
   CodePosition position = clss.afterCall("putIfAbsent", "contains");
 ```
 
@@ -213,13 +213,13 @@ second thread to execute. Suppose that we want the initial thread to execute
 until it returns from the call to super.contains(), and only then do we want
 the second thread to start.
 
-```
+```java
 1: public class MyList extends ArrayList {
 2:   public boolean putIfAbsent(Object o) {
 3:     boolean absent = !super.contains(o);  <-- Stop here, let second thread run
 ```
 We can add an option to our test class to specify that Weaver should stop the first thread at this position.
-```
+```java
   public class MyListTest {
     MyList list;
 
@@ -243,7 +243,7 @@ script can release control to another script.
 Scripts use a similar mechanism to the MethodRecorder class to allow release
 points to be specified.
 
-```
+```java
   final MyList list = new MyList();
 
   Script<MyList> main = new Script<MyList>(list);
@@ -309,7 +309,7 @@ task.
 
 To use an InterleavedRunner you must define the two tasks.
 
-```
+```java
   // The main runnable. Creates a new MyList object for each iteration
   private static class MainTest extends MainRunnableImpl<MyList> {
     private MyList list;
@@ -369,7 +369,7 @@ To use an InterleavedRunner you must define the two tasks.
 As the tests are running in separate threads, you need to handle any exceptions
 that they may throw. You can use the RunResult to get access to these:
 
-```
+```java
  RunResult result = runner.interleave(main, secondary);
  // Throws any exceptions produced by the two threads. Can also
  // query for individual exceptions.
@@ -380,14 +380,14 @@ You can also control where the main runnable breaks for the first time. By
 default, this is the first executable line of the test method, but you can also
 specify a CodePosition as the first break point.
 
-```
+```java
   // Specify the point where the main runnable first breaks.
   CodePosition position = recorder.inMethod(...
   RunResult result = runner.interleave(main, secondary, position);
 
 ```
 Or you can specify an explicit list of positions, and the main runnable will only break there:
-```
+```java
   // Main runnable only breaks at these positions
   CodePosition position1 = recorder.inMethod(...
   CodePosition position2 = recorder.inMethod(...).beforeCall(...)
@@ -401,7 +401,7 @@ Or you can specify an explicit list of positions, and the main runnable will onl
 For complete control, you can create Breakpoints, and use these to suspend and
 resume your test threads explicitly. Here is a sample test using Breakpoints.
 
-```
+```java
   @ThreadedTest
   public void putIfAbsent() throws Exception {
     final UniqueList<String> list = new UniqueList<String>();
@@ -441,7 +441,7 @@ resume your test threads explicitly. Here is a sample test using Breakpoints.
 ```
 
 With the initial (unsynchronized) version of MyList, the assertion at the end of this test will fail. We can fix to MyList by making the putIfAbsent method synchronized.
-```
+```java
  public synchronized void putIfAbsent(Object o) {
 ```
 
@@ -452,7 +452,7 @@ threads, and use a ThreadMonitor to manage the execution of the second
 thread. (A ThreadMonitor waits for a thread to finish, and lets you know when
 it's blocked.) This will return with a status code if the second thread is
 blocked.
-```
+```java
   Thread thread1 = new Thread(task);
   Thread thread2 = new Thread(task);
   thread1.start();
@@ -489,7 +489,7 @@ temporarily disabled, and later re-enabled.
 If your test uses fake or mock objects, you can use Weaver's built-in
 Breakpoint adapters. Suppose we have the following class:
 
-```
+```java
   public class UserManager {
     private UserDatabase db;
 
@@ -504,7 +504,7 @@ Breakpoint adapters. Suppose we have the following class:
 If you are using EasyMock to create a mock UserDatabase then you can create a
 !BlockingAnswer (which implements Breakpoint) as follows:
 
-```
+```java
   Thread thread1;
   UserDatabase mockDb = createStrictMock(UserDatabase.class);
   BlockingAnswer<Boolean> answer =
@@ -518,7 +518,7 @@ If you are using EasyMock to create a mock UserDatabase then you can create a
 When "thread1" invokes mockDb.contains(), it will block.
 
 If you are using a handwritten fake object, you can obtain a similar result using a BlockingProxy.
-```
+```java
   Thread thread1;
   UserDatabase fakeDb = new FakeDatabase();
   UserDatabase proxy = BlockingProxy.create(UserDatabase.class, fakeDb, "getUser");
