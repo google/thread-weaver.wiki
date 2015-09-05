@@ -18,7 +18,7 @@ Suppose we want to test the following class:
 9:   }
 ```
 We can write a simple unit test:
-```
+```java
   public void testPutIfAbsent() {
     MyList list = new MyList();
     list.putIfAbsent("A");
